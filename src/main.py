@@ -39,23 +39,23 @@ c1 = Controller(PRIMARY) # Controller 1 setup (Primary is the argument)
 c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 
 # Define motors by this order:  Port, Gear Ratio, Reversed y/n 
-MR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Middle right
-FR = Motor(Ports.PORT10, GearSetting.RATIO_6_1, False) # Front right
-BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back right
-ML = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Middle left
+MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
+FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
+BR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Back right
+ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
 FL = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front left
-BL = Motor(Ports.PORT12, GearSetting.RATIO_6_1, False) # Back left
+BL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Back left
 
-IN = Motor(Ports.PORT1, False) # Front intake
-CL = Motor(Ports.PORT1, False) # Claw 
-FBR = Motor(Ports.PORT1, False) # Four Bar Right Side
-FBL = Motor(Ports.PORT1, False) # Four bar Left Side
+IN = Motor(Ports.PORT19, False) # Front intake
+CL = Motor(Ports.PORT5, False) # Claw 
+FBR = Motor(Ports.PORT16, False) # Four Bar Right Side
+FBL = Motor(Ports.PORT17, False) # Four bar Left Side
 
 # Odometry setup
 
-ROTX = Rotation(Ports.PORT2, False)   
-ROTY = Rotation(Ports.PORT3, False)   
-IMU = Inertial(Ports.PORT4)
+ROTX = Rotation(Ports.PORT12, False)   
+ROTY = Rotation(Ports.PORT14, False)   
+IMU = Inertial(Ports.PORT20)
 
 leftvoltagecurve = 0 # This is here to adjust the speed of each side
 rightvoltagecurve = 0 
@@ -157,9 +157,7 @@ def user_control():
 
         wait(20, MSEC)
 
-
 # From here on is odemetry setup...
-
 DIAMETER = 2.0  # Inches
 CIRCUMFRENCE = DIAMETER * math.pi
 X = 0.0
@@ -186,66 +184,31 @@ def update():
     # Save current values
     LXD = XD
     LYD = YD
-
     # Convert heading to radians
     heading = math.radians(IMU.heading())
-
     # Convert robot velocity to field relative position
     fieldX = deltaX * math.cos(heading) + deltaY * math.sin(heading)
-
     fieldY = deltaY * math.cos(heading) - deltaX * math.sin(heading) 
-
-    # Update position
+    # Update position 
     X += fieldX
     Y += fieldY
-
-
 def getX():
     return X
-
 def getY():
     return Y
-
 def getHeading():
     return IMU.heading()
-
 def reset():
-
     global X
     global Y
     global LXD
     global LYD
-
     X = 0.0
     Y = 0.0
-
     ROTX.reset_position()
     ROTY.reset_position()
-
     LXD = 0.0
     LYD = 0.0
-
-
-while True:
-
-    update()
-
-    brain.screen.clear_screen()
-
-    brain.screen.set_cursor(1, 1)
-    brain.screen.print(X)
-
-    brain.screen.set_cursor(2, 1)
-    brain.screen.print(Y)
-
-    brain.screen.set_cursor(3, 1)
-    brain.screen.print(IMU.heading())
-
-    wait(10, MSEC)
-
-
-        
-
 
 comp = Competition(user_control, autonomous)
 
