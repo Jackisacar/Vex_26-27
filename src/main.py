@@ -41,14 +41,14 @@ c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 # Define motors by this order:  Port, Gear Ratio, Reversed y/n 
 MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
 FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
-BR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Back right
+BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back right
 ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
 FL = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front left
 BL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
 CL = Motor(Ports.PORT5, False) # Claw 
-FBR = Motor(Ports.PORT16, False) # Four Bar Right Side
+FBR = Motor(Ports.PORT16, True) # Four Bar Right Side
 FBL = Motor(Ports.PORT17, False) # Four bar Left Side
 
 # Odometry setup
@@ -107,23 +107,24 @@ def overidecontrol():
         c2.screen.print("C1 in control")
         c1.screen.print("C1 in control")
 def controls():
-    if c1.buttonL1.pressing():
-        IN.spin(FORWARD, 5.5 , VOLT)
-    elif c1.buttonL2.pressing():
-        IN.spin(REVERSE, 5.5, VOLT)
-    elif c1.buttonR1.pressing():
-        FBR.spin(FORWARD , 13 , VOLT)
-    elif c1.buttonR2.pressing():
-        FBL.spin(REVERSE , 13 , VOLT)
-    # Contoller two inputs
-    if c2.buttonL1.pressing():
-        IN.spin(FORWARD, 5.5 , VOLT)
-    elif c2.buttonL2.pressing():
-        IN.spin(REVERSE, 5.5, VOLT)
-    elif c2.buttonR1.pressing():
-        FBR.spin(FORWARD , 13 , VOLT)
-    elif c2.buttonR2.pressing():
-        FBL.spin(REVERSE , 13 , VOLT)
+    # Claw
+    if c1.buttonL1.pressing() or c2.buttonL1.pressing():
+        CL.spin(FORWARD, 5.5, VOLT)
+    elif c1.buttonL2.pressing() or c2.buttonL2.pressing():
+        CL.spin(REVERSE, 5.5, VOLT)
+    else:
+        CL.stop(HOLD)
+
+    # Four bar
+    if c1.buttonR1.pressing() or c2.buttonR1.pressing():
+        FBR.spin(FORWARD, 13, VOLT)
+        FBL.spin(FORWARD, 13, VOLT)
+    elif c1.buttonR2.pressing() or c2.buttonR2.pressing():
+        FBR.spin(REVERSE, 13, VOLT)
+        FBL.spin(REVERSE, 13, VOLT)
+    else:
+        FBR.stop(HOLD)
+        FBL.stop(HOLD)
 def autonomous():
     startcheck = True
     autostuff()
@@ -154,6 +155,7 @@ def user_control():
             Rightside = Lat - horizontal
             movement(Leftside,Rightside)
         overidecontrol()
+        controls()
 
         wait(20, MSEC)
 
