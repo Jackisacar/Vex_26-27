@@ -41,10 +41,10 @@ c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 # Define motors by this order:  Port, Gear Ratio, Reversed y/n 
 MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
 FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
-BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back right
+BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, True) # Back right
 ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
 FL = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front left
-BL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Back left
+BL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, True) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
 CL = Motor(Ports.PORT5, False) # Claw 
