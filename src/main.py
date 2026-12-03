@@ -38,9 +38,9 @@ startcheck = False
 c1 = Controller(PRIMARY) # Controller 1 setup (Primary is the argument)
 c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 
-# Define motors by this order:  Port, Gear Ratio, Reversed y/n 
+# Define motors by this order:  Port, Gear Ratio, Reversed y/n  Green is left red is right side
 MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
-FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
+FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, True) # Front right
 BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, True) # Back right
 ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
 FL = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front left
