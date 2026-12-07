@@ -28,7 +28,6 @@ print("\033[2J")
 
 #endregion VEXcode Generated Robot Configuration
 
-from vex import *
 
 brain = Brain()
 overide = False
@@ -59,30 +58,92 @@ IMU = Inertial(Ports.PORT20)
 
 # Arm Potentiometer 
 ArmPotent = Potentiometer(brain.three_wire_port.a)
-leftvoltagecurve = 0 # This is here to adjust the speed of each side
+leftvoltagecurve = -.5 # This is here to adjust the speed of each side
 rightvoltagecurve = 0 
+
+LeftDriveMotors = (FL, ML, BL)
+RightDriveMotors = (FR, MR, BR)
+DriveMotors = LeftDriveMotors + RightDriveMotors
+MaxTemp = 55.0
+DisabledMotors = []
+TEMPERATURE_CHECK_INTERVAL = 500
+TEMPERATURE_DISPLAY_INTERVAL = 1000
+last_temperature_check = 0
+
+def MotorDisabled(motor):
+    for disabled in DisabledMotors:
+        if motor is disabled:
+            return True
+    return False
+
+def DisableHotMotors(motors, opposite_motors):
+    for motor in motors:
+        if MotorDisabled(motor):
+            continue
+        if motor.temperature(TemperatureUnits.CELSIUS) < MaxTemp:
+            continue
+
+        opposite_motor = None
+        hottest_temp = None
+        for candidate in opposite_motors:
+            if MotorDisabled(candidate):
+                continue
+            candidate_temp = candidate.temperature(TemperatureUnits.CELSIUS)
+            if hottest_temp is None or candidate_temp > hottest_temp:
+                opposite_motor = candidate
+                hottest_temp = candidate_temp
+
+        if opposite_motor is not None:
+            DisabledMotors.append(motor)
+            DisabledMotors.append(opposite_motor)
+
+def UpdateTemperatre():
+    global last_temperature_check
+    now = brain.timer.time(MSEC)
+    if now - last_temperature_check < TEMPERATURE_CHECK_INTERVAL:
+        return
+    last_temperature_check = now
+
+    DisableHotMotors(LeftDriveMotors, RightDriveMotors)
+    DisableHotMotors(RightDriveMotors, LeftDriveMotors)
+
+def SetMotors(motors, speed=None):
+    for motor in motors:
+        if MotorDisabled(motor):
+            motor.stop(COAST)
+        elif speed is None:
+            motor.stop(HOLD)
+        else:
+            motor.spin(REVERSE, speed, VOLT)
+
+def PrintDriveTemperatures():
+    c2.screen.clear_row(1)
+    c2.screen.set_cursor(1, 1)
+    c2.screen.print("FL:" + str(int(FL.temperature(TemperatureUnits.CELSIUS))) + "C FR:" + str(int(FR.temperature(TemperatureUnits.CELSIUS))) + "C")
+
+    c2.screen.clear_row(2)
+    c2.screen.set_cursor(2, 1)
+    c2.screen.print("ML:" + str(int(ML.temperature(TemperatureUnits.CELSIUS))) + "C MR:" + str(int(MR.temperature(TemperatureUnits.CELSIUS))) + "C")
+
+    c2.screen.clear_row(3)
+    c2.screen.set_cursor(3, 1)
+    c2.screen.print("BL:" + str(int(BL.temperature(TemperatureUnits.CELSIUS))) + "C BR:" + str(int(BR.temperature(TemperatureUnits.CELSIUS))) + "C")
+
 # Creates the function to call drivetrain movement
 def movement(leftspeed, rightspeed):
-    #Left side
-    FL.spin(REVERSE, leftspeed + leftvoltagecurve, VOLT)
-    ML.spin(REVERSE, leftspeed + leftvoltagecurve, VOLT)
-    BL.spin(REVERSE, leftspeed + leftvoltagecurve, VOLT)
+    UpdateTemperatre()
 
+    if leftspeed == 0 and rightspeed == 0:
+        stopp()
+        return
 
-    #Right side
-    FR.spin(REVERSE, rightspeed + rightvoltagecurve, VOLT)
-    MR.spin(REVERSE, rightspeed + rightvoltagecurve, VOLT)
-    BR.spin(REVERSE, rightspeed + rightvoltagecurve, VOLT)
+    SetMotors(LeftDriveMotors, leftspeed + leftvoltagecurve)
+    SetMotors(RightDriveMotors, rightspeed + rightvoltagecurve)
     
 # Stop simpliy stops all drivetrain movement
 
 def stopp():
-    FR.stop()
-    MR.stop()
-    BR.stop()
-    FL.stop()
-    ML.stop()
-    BL.stop()
+    SetMotors(DriveMotors)
 #This is for coding dont acutally change it, this is to keep the same program instead of splitting
 side = "Left"
 #Left/Right
@@ -92,22 +153,22 @@ def autostuff():
 # States the overide conditions on the controller
 def overidecontrol():
     global overide
+    next_overide = overide
     if c2.buttonX.pressing():
-        overide = True
-        c1.screen.clear_row(3)
-        c2.screen.clear_row(3)
-        c1.screen.set_cursor(3, 1)
-        c2.screen.set_cursor(3, 1)
-        c1.screen.print("C2 control")
-        c2.screen.print("C2 control")
+        next_overide = True
     if c1.buttonX.pressing():
-        overide = False
-        c1.screen.clear_row(3)
-        c2.screen.clear_row(3)
-        c1.screen.set_cursor(3, 1)
-        c2.screen.set_cursor(3, 1)
-        c2.screen.print("C1 in control")
-        c1.screen.print("C1 in control")
+        next_overide = False
+    if next_overide == overide:
+        return
+
+    overide = next_overide
+    message = "C2 control" if overide else "C1 in control"
+    c1.screen.clear_row(3)
+    c2.screen.clear_row(3)
+    c1.screen.set_cursor(3, 1)
+    c2.screen.set_cursor(3, 1)
+    c1.screen.print(message)
+    c2.screen.print(message)
 def controls():
     # Claw
     if c1.buttonL1.pressing() or c2.buttonL1.pressing():
@@ -140,9 +201,11 @@ def user_control():
     FR.set_velocity(100, PERCENT)
     BR.set_velocity(100, PERCENT)
     BL.set_velocity(100, PERCENT)
+    DisabledMotors[:] = []
     startcheck = False 
     brain.screen.clear_screen()
     brain.screen.draw_image_from_file("7187g.png", 0, 0)
+    last_temperature_display = 0
     while True:
         # Gives C1 Control unless a overide is set
         if overide == True:
@@ -159,6 +222,11 @@ def user_control():
             movement(Leftside,Rightside)
         overidecontrol()
         controls()
+
+        now = brain.timer.time(MSEC)
+        if now - last_temperature_display >= TEMPERATURE_DISPLAY_INTERVAL:
+            PrintDriveTemperatures()
+            last_temperature_display = now
 
         wait(20, MSEC)
 
