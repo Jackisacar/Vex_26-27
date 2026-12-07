@@ -38,13 +38,13 @@ startcheck = False
 c1 = Controller(PRIMARY) # Controller 1 setup (Primary is the argument)
 c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 
-# Define motors by this order:  Port, Gear Ratio, Reversed y/n  Green is left red is right side
+# Define motors by this order:  Port, Gear Ratio, Reversed y/n  Green is left, Red is Right
 MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
-FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, True) # Front right
-BR = Motor(Ports.PORT11, GearSetting.RATIO_6_1, True) # Back right
+FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
+BR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Back right
 ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
-FL = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front left
-BL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, True) # Back left
+FL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Front left
+BL = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
 CL = Motor(Ports.PORT5, False) # Claw 
@@ -57,6 +57,8 @@ ROTX = Rotation(Ports.PORT12, False)
 ROTY = Rotation(Ports.PORT14, False)   
 IMU = Inertial(Ports.PORT20)
 
+# Arm Potentiometer 
+ArmPotent = Potentiometer(brain.three_wire_port.a)
 leftvoltagecurve = 0 # This is here to adjust the speed of each side
 rightvoltagecurve = 0 
 # Creates the function to call drivetrain movement
