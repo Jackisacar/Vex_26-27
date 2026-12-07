@@ -122,8 +122,9 @@ def controls():
         FBR.spin(FORWARD, 13, VOLT)
         FBL.spin(FORWARD, 13, VOLT)
     elif c1.buttonR2.pressing() or c2.buttonR2.pressing():
-        FBR.spin(REVERSE, 13, VOLT)
-        FBL.spin(REVERSE, 13, VOLT)
+        # Adjust voltage to change lowering speed of four bar, Higher voltage = faster, Lower voltage = slower
+        FBR.spin(REVERSE, 2, VOLT)
+        FBL.spin(REVERSE, 2, VOLT)
     else:
         FBR.stop(HOLD)
         FBL.stop(HOLD)
