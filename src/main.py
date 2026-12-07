@@ -66,9 +66,7 @@ RightDriveMotors = (FR, MR, BR)
 DriveMotors = LeftDriveMotors + RightDriveMotors
 MaxTemp = 55.0
 DisabledMotors = []
-TEMPERATURE_CHECK_INTERVAL = 500
-TEMPERATURE_DISPLAY_INTERVAL = 1000
-last_temperature_check = 0
+TEMPERATURE_CHECK_INTERVAL = 1000
 
 def MotorDisabled(motor):
     for disabled in DisabledMotors:
@@ -98,12 +96,6 @@ def DisableHotMotors(motors, opposite_motors):
             DisabledMotors.append(opposite_motor)
 
 def UpdateTemperatre():
-    global last_temperature_check
-    now = brain.timer.time(MSEC)
-    if now - last_temperature_check < TEMPERATURE_CHECK_INTERVAL:
-        return
-    last_temperature_check = now
-
     DisableHotMotors(LeftDriveMotors, RightDriveMotors)
     DisableHotMotors(RightDriveMotors, LeftDriveMotors)
 
@@ -129,10 +121,14 @@ def PrintDriveTemperatures():
     c2.screen.set_cursor(3, 1)
     c2.screen.print("BL:" + str(int(BL.temperature(TemperatureUnits.CELSIUS))) + "C BR:" + str(int(BR.temperature(TemperatureUnits.CELSIUS))) + "C")
 
+def MonitorDriveTemperatures():
+    while True:
+        wait(TEMPERATURE_CHECK_INTERVAL, MSEC)
+        UpdateTemperatre()
+        PrintDriveTemperatures()
+
 # Creates the function to call drivetrain movement
 def movement(leftspeed, rightspeed):
-    UpdateTemperatre()
-
     if leftspeed == 0 and rightspeed == 0:
         stopp()
         return
@@ -205,7 +201,7 @@ def user_control():
     startcheck = False 
     brain.screen.clear_screen()
     brain.screen.draw_image_from_file("7187g.png", 0, 0)
-    last_temperature_display = 0
+    _temperature_monitor = Thread(MonitorDriveTemperatures)
     while True:
         # Gives C1 Control unless a overide is set
         if overide == True:
@@ -223,12 +219,7 @@ def user_control():
         overidecontrol()
         controls()
 
-        now = brain.timer.time(MSEC)
-        if now - last_temperature_display >= TEMPERATURE_DISPLAY_INTERVAL:
-            PrintDriveTemperatures()
-            last_temperature_display = now
-
-        wait(20, MSEC)
+        wait(10, MSEC)
 
 # From here on is odemetry setup...
 DIAMETER = 2.0  # Inches
