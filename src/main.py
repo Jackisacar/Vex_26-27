@@ -37,7 +37,7 @@ startcheck = False
 c1 = Controller(PRIMARY) # Controller 1 setup (Primary is the argument)
 c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 
-# Define motors by this order:  Port, Gear Ratio, Reversed y/n  Green is left, Red is Right
+# Define motors by this order:  Port, Gear Ratio, Reversed y/n  -------> Green is left, Red is Right <---------
 MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
 FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
 BR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Back right
@@ -74,7 +74,9 @@ def MotorDisabled(motor):
             return True
     return False
 
+# Disables hot motors...
 def DisableHotMotors(motors, opposite_motors):
+    #Checks every motor, I need better variable names
     for motor in motors:
         if MotorDisabled(motor):
             continue
@@ -87,6 +89,7 @@ def DisableHotMotors(motors, opposite_motors):
             if MotorDisabled(candidate):
                 continue
             candidate_temp = candidate.temperature(TemperatureUnits.CELSIUS)
+            #Complex IF statement, according to vex forms
             if hottest_temp is None or candidate_temp > hottest_temp:
                 opposite_motor = candidate
                 hottest_temp = candidate_temp
@@ -109,6 +112,7 @@ def SetMotors(motors, speed=None):
             motor.spin(REVERSE, speed, VOLT)
 
 def PrintDriveTemperatures():
+    #Prints a little screen on the 2nd controller with temps
     c2.screen.clear_row(1)
     c2.screen.set_cursor(1, 1)
     c2.screen.print("FL:" + str(int(FL.temperature(TemperatureUnits.CELSIUS))) + "C FR:" + str(int(FR.temperature(TemperatureUnits.CELSIUS))) + "C")
@@ -132,7 +136,7 @@ def movement(leftspeed, rightspeed):
     if leftspeed == 0 and rightspeed == 0:
         stopp()
         return
-
+# Vex forms said to use "SetMotors" as they respond faster
     SetMotors(LeftDriveMotors, leftspeed + leftvoltagecurve)
     SetMotors(RightDriveMotors, rightspeed + rightvoltagecurve)
     
@@ -201,6 +205,7 @@ def user_control():
     startcheck = False 
     brain.screen.clear_screen()
     brain.screen.draw_image_from_file("7187g.png", 0, 0)
+    #MultiThreading (Test Before Final)
     _temperature_monitor = Thread(MonitorDriveTemperatures)
     while True:
         # Gives C1 Control unless a overide is set
