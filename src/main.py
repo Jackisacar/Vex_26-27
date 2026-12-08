@@ -58,7 +58,7 @@ IMU = Inertial(Ports.PORT20)
 
 # Arm Potentiometer 
 ArmPotent = Potentiometer(brain.three_wire_port.a)
-leftvoltagecurve = -.5 # This is here to adjust the speed of each side
+leftvoltagecurve = -1 # This is here to adjust the speed of each side
 rightvoltagecurve = 0 
 
 LeftDriveMotors = (FL, ML, BL)
@@ -184,8 +184,8 @@ def controls():
         FBL.spin(FORWARD, 13, VOLT)
     elif c1.buttonR2.pressing() or c2.buttonR2.pressing():
         # Adjust voltage to change lowering speed of four bar, Higher voltage = faster, Lower voltage = slower
-        FBR.spin(REVERSE, 2, VOLT)
-        FBL.spin(REVERSE, 2, VOLT)
+        FBR.spin(REVERSE, 13, VOLT)
+        FBL.spin(REVERSE, 13, VOLT)
     else:
         FBR.stop(HOLD)
         FBL.stop(HOLD)
