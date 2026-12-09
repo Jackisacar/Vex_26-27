@@ -58,8 +58,8 @@ IMU = Inertial(Ports.PORT20)
 
 # Arm Potentiometer 
 ArmPotent = Potentiometer(brain.three_wire_port.a)
-leftvoltagecurve = -1 # This is here to adjust the speed of each side
-rightvoltagecurve = 0 
+leftvoltagecurve = 1 # This is here to adjust the speed of each side
+rightvoltagecurve = 1
 
 LeftDriveMotors = (FL, ML, BL)
 RightDriveMotors = (FR, MR, BR)
@@ -107,11 +107,11 @@ def SetMotors(motors, speed=None):
         if MotorDisabled(motor):
             motor.stop(COAST)
         elif speed is None:
-            motor.stop(HOLD)
+            motor.stop(BRAKE)
         else:
             motor.spin(REVERSE, speed, VOLT)
 
-# Keeps the temp 2 digits so the rows are always the same length (no clear_row needed)
+
 def TempText(motor):
     temp = str(int(motor.temperature(TemperatureUnits.CELSIUS)))
     if len(temp) < 2:
@@ -149,8 +149,8 @@ def movement(leftspeed, rightspeed):
         stopp()
         return
 # Vex forms said to use "SetMotors" as they respond faster
-    SetMotors(LeftDriveMotors, leftspeed + leftvoltagecurve)
-    SetMotors(RightDriveMotors, rightspeed + rightvoltagecurve)
+    SetMotors(LeftDriveMotors, leftspeed * leftvoltagecurve)
+    SetMotors(RightDriveMotors, rightspeed * rightvoltagecurve)
     
 # Stop simpliy stops all drivetrain movement
 
