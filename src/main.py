@@ -111,25 +111,37 @@ def SetMotors(motors, speed=None):
         else:
             motor.spin(REVERSE, speed, VOLT)
 
+# Keeps the temp 2 digits so the rows are always the same length (no clear_row needed)
+def TempText(motor):
+    temp = str(int(motor.temperature(TemperatureUnits.CELSIUS)))
+    if len(temp) < 2:
+        temp = " " + temp
+    return temp
+
+LastTempRows = ["", "", ""]
+
+# Only prints a row if it changed, controller screen goes over the radio and was causing lag
+def PrintRow(row, text):
+    if LastTempRows[row - 1] == text:
+        return
+    LastTempRows[row - 1] = text
+    c2.screen.set_cursor(row, 1)
+    c2.screen.print(text)
+
 def PrintDriveTemperatures():
     #Prints a little screen on the 2nd controller with temps
-    c2.screen.clear_row(1)
-    c2.screen.set_cursor(1, 1)
-    c2.screen.print("FL:" + str(int(FL.temperature(TemperatureUnits.CELSIUS))) + "C FR:" + str(int(FR.temperature(TemperatureUnits.CELSIUS))) + "C")
-
-    c2.screen.clear_row(2)
-    c2.screen.set_cursor(2, 1)
-    c2.screen.print("ML:" + str(int(ML.temperature(TemperatureUnits.CELSIUS))) + "C MR:" + str(int(MR.temperature(TemperatureUnits.CELSIUS))) + "C")
-
-    c2.screen.clear_row(3)
-    c2.screen.set_cursor(3, 1)
-    c2.screen.print("BL:" + str(int(BL.temperature(TemperatureUnits.CELSIUS))) + "C BR:" + str(int(BR.temperature(TemperatureUnits.CELSIUS))) + "C")
+    PrintRow(1, "FL:" + TempText(FL) + "C FR:" + TempText(FR) + "C")
+    PrintRow(2, "ML:" + TempText(ML) + "C MR:" + TempText(MR) + "C")
+    PrintRow(3, "BL:" + TempText(BL) + "C BR:" + TempText(BR) + "C")
 
 def MonitorDriveTemperatures():
     while True:
         wait(TEMPERATURE_CHECK_INTERVAL, MSEC)
         UpdateTemperatre()
+        wait(5, MSEC) # Lets the drive loop run in between
         PrintDriveTemperatures()
+
+temperature_monitor = None
 
 # Creates the function to call drivetrain movement
 def movement(leftspeed, rightspeed):
@@ -194,6 +206,7 @@ def autonomous():
     autostuff()
 #BTW this is the stuff that happens during driver control
 def user_control():
+    global temperature_monitor
     # Makes sure velocityis maxed (We use voltage to curve instead of velocity percentage)
     MR.set_velocity(100, PERCENT)
     ML.set_velocity(100, PERCENT)
@@ -203,10 +216,13 @@ def user_control():
     BL.set_velocity(100, PERCENT)
     DisabledMotors[:] = []
     startcheck = False 
-    brain.screen.clear_screen()
-    brain.screen.draw_image_from_file("7187g.png", 0, 0)
+    # Already drawn at the start, loading it again here slows down the start of driver
+    # brain.screen.clear_screen()
+    # brain.screen.draw_image_from_file("7187g.png", 0, 0)
     #MultiThreading (Test Before Final)
-    _temperature_monitor = Thread(MonitorDriveTemperatures)
+    # Only start it once, otherwise it makes a 2nd thread
+    if temperature_monitor is None:
+        temperature_monitor = Thread(MonitorDriveTemperatures)
     while True:
         # Gives C1 Control unless a overide is set
         if overide == True:
