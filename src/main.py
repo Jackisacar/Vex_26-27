@@ -46,7 +46,7 @@ FL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Front left
 BL = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
-CL = Motor(Ports.PORT5, False) # Claw 
+CL = Motor(Ports.PORT5, True) # Claw 
 FBR = Motor(Ports.PORT16, True) # Four Bar Right Side
 FBL = Motor(Ports.PORT17, False) # Four bar Left Side
 
@@ -107,7 +107,7 @@ def SetMotors(motors, speed=None):
         if MotorDisabled(motor):
             motor.stop(COAST)
         elif speed is None:
-            motor.stop(BRAKE)
+            motor.stop(COAST)
         else:
             motor.spin(REVERSE, speed, VOLT)
 
@@ -196,8 +196,8 @@ def controls():
         FBL.spin(FORWARD, 13, VOLT)
     elif c1.buttonR2.pressing() or c2.buttonR2.pressing():
         # Adjust voltage to change lowering speed of four bar, Higher voltage = faster, Lower voltage = slower
-        FBR.spin(REVERSE, 13, VOLT)
-        FBL.spin(REVERSE, 13, VOLT)
+        FBR.spin(REVERSE, 10, VOLT)
+        FBL.spin(REVERSE, 10, VOLT)
     else:
         FBR.stop(HOLD)
         FBL.stop(HOLD)
