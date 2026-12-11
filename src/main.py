@@ -38,23 +38,23 @@ c1 = Controller(PRIMARY) # Controller 1 setup (Primary is the argument)
 c2 = Controller(PARTNER) # Controller 2 Does not have prioity
 
 # Define motors by this order:  Port, Gear Ratio, Reversed y/n  -------> Green is left, Red is Right <---------
-MR = Motor(Ports.PORT3, GearSetting.RATIO_6_1, False) # Middle right
-FR = Motor(Ports.PORT1, GearSetting.RATIO_6_1, False) # Front right
-BR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Back right
-ML = Motor(Ports.PORT4, GearSetting.RATIO_6_1, False) # Middle left
+MR = Motor(Ports.PORT5, GearSetting.RATIO_6_1, False) # Middle right
+FR = Motor(Ports.PORT6, GearSetting.RATIO_6_1, False) # Front right
+BR = Motor(Ports.PORT20, GearSetting.RATIO_6_1, False) # Back right
+ML = Motor(Ports.PORT13, GearSetting.RATIO_6_1, False) # Middle left
 FL = Motor(Ports.PORT2, GearSetting.RATIO_6_1, False) # Front left
-BL = Motor(Ports.PORT11, GearSetting.RATIO_6_1, False) # Back left
+BL = Motor(Ports.PORT12, GearSetting.RATIO_6_1, False) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
-CL = Motor(Ports.PORT5, True) # Claw 
-FBR = Motor(Ports.PORT16, True) # Four Bar Right Side
+CL = Motor(Ports.PORT11, True) # Claw 
+FBR = Motor(Ports.PORT1, True) # Four Bar Right Side
 FBL = Motor(Ports.PORT17, False) # Four bar Left Side
 
 # Odometry setup
 
-ROTX = Rotation(Ports.PORT12, False)   
-ROTY = Rotation(Ports.PORT14, False)   
-IMU = Inertial(Ports.PORT20)
+ROTX = Rotation(Ports.PORT7, False)   
+ROTY = Rotation(Ports.PORT8, False)   
+IMU = Inertial(Ports.PORT6)
 
 # Arm Potentiometer 
 ArmPotent = Potentiometer(brain.three_wire_port.a)
