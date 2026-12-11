@@ -47,8 +47,8 @@ BL = Motor(Ports.PORT12, GearSetting.RATIO_6_1, False) # Back left
 
 IN = Motor(Ports.PORT19, False) # Front intake
 CL = Motor(Ports.PORT11, True) # Claw 
-FBR = Motor(Ports.PORT1, True) # Four Bar Right Side
-FBL = Motor(Ports.PORT17, False) # Four bar Left Side
+FBR = Motor(Ports.PORT10, True) # Four Bar Right Side
+FBL = Motor(Ports.PORT1, False) # Four bar Left Side
 
 # Odometry setup
 
