@@ -134,7 +134,6 @@ def PrintDriveTemperatures():
     PrintRow(1, "FL:" + TempText(FL) + "C FR:" + TempText(FR) + "C")
     PrintRow(2, "ML:" + TempText(ML) + "C MR:" + TempText(MR) + "C")
     PrintRow(3, "BL:" + TempText(BL) + "C BR:" + TempText(BR) + "C")
-
 def MonitorDriveTemperatures():
     while True:
         wait(TEMPERATURE_CHECK_INTERVAL, MSEC)
@@ -202,6 +201,7 @@ def controls():
     else:
         FBR.stop(HOLD)
         FBL.stop(HOLD)
+
 def autonomous():
     startcheck = True
     autostuff()
