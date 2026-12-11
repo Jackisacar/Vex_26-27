@@ -66,6 +66,7 @@ RightDriveMotors = (FR, MR, BR)
 DriveMotors = LeftDriveMotors + RightDriveMotors
 MaxTemp = 55.0
 DisabledMotors = []
+# How often fucntion checks for motors temps (higher lowers latency)
 TEMPERATURE_CHECK_INTERVAL = 1000
 
 def MotorDisabled(motor):
